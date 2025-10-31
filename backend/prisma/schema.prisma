@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  email      String     @unique
+  name       String?
+  pets       Pet[]
+  remainders Reminder[]
+  createdAt  DateTime   @default(now())
+}
+
+model Pet {
+  id        Int        @id @default(autoincrement())
+  name      String
+  species   String
+  breed     String?
+  birthDate DateTime?
+  weightKg  Float?
+  owner     User       @relation(fields: [ownerId], references: [id])
+  ownerId   Int
+  reminders Reminder[]
+  createdAt DateTime   @default(now())
+}
+
+model Reminder {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  petId     Int
+  title     String
+  when      DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  pet       Pet      @relation(fields: [petId], references: [id])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  petId     Int?
+  sender    String   // "user" or "bot"
+  text      String
+  createdAt DateTime @default(now())
+}
